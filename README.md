@@ -35,4 +35,4 @@ then open http://localhost:8000.
 
 ## Things to fill in
 
-Every text in square brackets is a placeholder: contact details on `contact.html`, and the crew and roles on `about.html`.
+Every text in square brackets is a placeholder: the crew and roles on `about.html`.
