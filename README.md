@@ -32,7 +32,3 @@ then open http://localhost:8000.
 1. The repository has to be public on a free GitHub account: Settings → General → Danger Zone → Change visibility.
 2. Settings → Pages → Build and deployment → Source: "Deploy from a branch", Branch: `main`, folder `/ (root)`, Save.
 3. After a minute the site is at `https://<your-username>.github.io/tekyon/`.
-
-## Things to fill in
-
-Every text in square brackets is a placeholder: the crew and roles on `about.html`.
