@@ -1,6 +1,10 @@
 # Tekyon
 
-Website for Tekyon, a student aerospace project: orbit mechanics, made by students, for students.
+**Visit the site: [gyropalah.github.io/tekyon](https://gyropalah.github.io/tekyon/)**
+
+Orbit mechanics, made by students, for students. Tekyon is a student aerospace project, and this repository holds its website.
+
+[Preview](https://gyropalah.github.io/tekyon/) · [About](https://gyropalah.github.io/tekyon/about.html) · [Projects](https://gyropalah.github.io/tekyon/projects.html) · [Contact](https://gyropalah.github.io/tekyon/contact.html)
 
 Plain HTML, CSS and JavaScript. There is no build step, so GitHub Pages can serve it as it is.
 
