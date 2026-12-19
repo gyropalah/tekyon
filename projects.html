@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Tekyon</title>
+<meta name="description" content="Five ideas for student-built orbit and spacecraft tools, from transfer planning to debris screening.">
+<meta name="theme-color" content="#05070A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-label="T+02 · PROJECTS">
+<a class="skip" href="#main">Skip to content</a>
+<canvas class="space" data-scene="1" aria-hidden="true"></canvas>
+<div class="page">
+<nav class="nav" aria-label="Main">
+<a class="logo" href="index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><ellipse cx="11" cy="11" rx="10" ry="4.5" fill="none" stroke="#1FD1C1" stroke-width="1.4" transform="rotate(-24 11 11)"></ellipse><circle cx="11" cy="11" r="3.2" fill="#EDEFF2"></circle><circle cx="19.4" cy="7.4" r="1.8" fill="#FF5A1F"></circle></svg>Tekyon</a>
+<div class="links">
+<a href="index.html">PREVIEW</a>
+<a href="about.html">ABOUT</a>
+<a href="projects.html" aria-current="page">PROJECTS</a>
+<a href="contact.html">CONTACT</a>
+</div>
+</nav>
+<main id="main">
+<section class="section head">
+<div class="wrap stack" style="gap:40px">
+<div class="stack rv" style="gap:18px">
+<div class="eyebrow">02 · Projects</div>
+<h2>Five ideas on the pad</h2>
+<p class="lead">None of these are built yet. They're the ideas we want to work on first. Point at one to see a sketch of it and the core math in pseudocode.</p>
+</div>
+<div class="picker rv">
+<ol>
+<li><button class="pj" type="button" data-pick="0" aria-pressed="false" data-desc="A tool to plan a transfer between two orbits, where the Δv and the coast time change as you drag."><span class="n">01</span><span class="t">Orbit maneuver planner</span><span class="s">IDEA</span></button></li>
+<li><button class="pj" type="button" data-pick="1" aria-pressed="false" data-desc="A simulator for flying a chaser craft up to a station, using the equations of motion seen from the target."><span class="n">02</span><span class="t">Rendezvous &amp; docking sim</span><span class="s">IDEA</span></button></li>
+<li><button class="pj" type="button" data-pick="2" aria-pressed="false" data-desc="A model trained on finite element runs that would predict stress in a part, then work backwards from a target."><span class="n">03</span><span class="t">Satellite-part ML surrogate</span><span class="s">IDEA</span></button></li>
+<li><button class="pj" type="button" data-pick="3" aria-pressed="false" data-desc="A small reaction-wheel platform for a desk that would turn to face a heading you set."><span class="n">04</span><span class="t">Desk attitude control</span><span class="s">IDEA</span></button></li>
+<li><button class="pj" type="button" data-pick="4" aria-pressed="false" data-desc="A screener that would check a catalogue of objects for close approaches and flag the pairs that come too near."><span class="n">05</span><span class="t">Debris conjunction map</span><span class="s">IDEA</span></button></li>
+</ol>
+<div class="side">
+<canvas class="demo" data-scene="4" style="height:400px" role="img" aria-label="A small Hohmann transfer between two orbits, with a craft moving along it."></canvas>
+<p class="desc" id="project-desc" aria-live="polite">A tool to plan a transfer between two orbits, where the Δv and the coast time change as you drag.</p>
+<details class="fold"><summary><span class="chev" aria-hidden="true">▸</span><span class="lbl">SHOW THE CORE MATH</span><span class="file" id="code-file">pseudocode</span></summary>
+<pre class="code" id="code"></pre>
+</details>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div class="wrap next rv"><a href="contact.html"><span class="stack" style="gap:10px"><span class="k">NEXT</span><span class="p">Contact</span></span><span class="go" aria-hidden="true">→</span></a></div>
+<footer><div class="wrap"><span>TEKYON · STUDENT AEROSPACE PROJECT · <span id="year">2026</span></span><span>ALL TEXT IN BRACKETS IS A PLACEHOLDER</span></div></footer>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Tekyon</title>
+<meta name="description" content="What Tekyon is, the orbit math behind it, and the crew building it.">
+<meta name="theme-color" content="#05070A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-label="T+01 · ABOUT">
+<a class="skip" href="#main">Skip to content</a>
+<canvas class="space" data-scene="1" aria-hidden="true"></canvas>
+<div class="page">
+<nav class="nav" aria-label="Main">
+<a class="logo" href="index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><ellipse cx="11" cy="11" rx="10" ry="4.5" fill="none" stroke="#1FD1C1" stroke-width="1.4" transform="rotate(-24 11 11)"></ellipse><circle cx="11" cy="11" r="3.2" fill="#EDEFF2"></circle><circle cx="19.4" cy="7.4" r="1.8" fill="#FF5A1F"></circle></svg>Tekyon</a>
+<div class="links">
+<a href="index.html">PREVIEW</a>
+<a href="about.html" aria-current="page">ABOUT</a>
+<a href="projects.html">PROJECTS</a>
+<a href="contact.html">CONTACT</a>
+</div>
+</nav>
+<main id="main">
+<section class="section head">
+<div class="wrap split">
+<div class="stack rv">
+<div class="eyebrow">01 · About</div>
+<h2>Orbit mechanics, made by students, <span class="hl">for students.</span></h2>
+<p class="lead">We want to turn the equations from our lectures into tools that run in a browser. The demo here is a first taste: move across it and watch the Δv change.</p>
+<details class="fold" id="math"><summary><span class="chev" aria-hidden="true">▸</span><span class="lbl">SHOW THE MATH · WHERE Δv COMES FROM</span></summary>
+<pre class="code"><span class="c">// energy per unit mass is the same everywhere on an orbit</span>
+ε = v²/2 − μ/r = −μ/(2a)
+<span class="c">// solve for v: the vis-viva equation</span>
+v = √( μ · (2/r − 1/a) )
+<span class="c">// a Hohmann transfer has a = (r₁ + r₂)/2, so</span>
+<span class="hl">Δv₁ = √(μ(2/r₁ − 1/a)) − √(μ/r₁)</span>
+<span class="hl">Δv₂ = √(μ/r₂) − √(μ(2/r₂ − 1/a))</span>
+<span class="c">// and the coast is half an orbit of the transfer ellipse</span>
+T = π · √( a³ / μ )</pre>
+</details>
+</div>
+<div class="rv"><canvas class="demo" data-scene="2" style="height:500px" role="img" aria-label="A Hohmann transfer drawn between two circular orbits. Moving the pointer across it changes the outer orbit and the burn values."></canvas></div>
+</div>
+</section>
+<section class="section" id="crew">
+<div class="wrap split">
+<div class="stack rv">
+<div class="eyebrow">Crew</div>
+<h2>Seats are open</h2>
+<p class="lead">We're looking for 2 to 5 students for [ROLES YOU NEED]. You don't need experience. You learn it by building it with us.</p>
+<ul class="rows crew">
+<li><div class="row"><span>[YOUR NAME]</span><span class="note">FOUNDER · AEROSPACE ENGINEERING</span></div></li>
+<li><div class="row"><span>[TEAMMATE]</span><span class="note">[ROLE]</span></div></li>
+<li><div class="row"><span>[ADVISOR]</span><span class="note">FACULTY ADVISOR</span></div></li>
+</ul>
+</div>
+<div class="rv"><canvas class="demo" data-scene="6" style="height:420px" role="img" aria-label="Five crew seats drawn as satellites on one orbit. One seat is taken and four are open."></canvas></div>
+</div>
+</section>
+</main>
+<div class="wrap next rv"><a href="projects.html"><span class="stack" style="gap:10px"><span class="k">NEXT</span><span class="p">Projects</span></span><span class="go" aria-hidden="true">→</span></a></div>
+<footer><div class="wrap"><span>TEKYON · STUDENT AEROSPACE PROJECT · <span id="year">2026</span></span><span>ALL TEXT IN BRACKETS IS A PLACEHOLDER</span></div></footer>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
