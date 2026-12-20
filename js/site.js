@@ -1,6 +1,6 @@
 // Connects the drawing engine to the canvases on this page, and adds the small page behaviours:
 // the project picker, the fade-in as you scroll, the live satellites on the home page,
-// and the home page's Moon and rocks that link into the project hub.
+// and the home page's Moon and rocks that link to the projects.
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -10,7 +10,7 @@
   var v = engine.renderVals();
   engine.backdrop = true;
   engine.pageLabel = document.body.getAttribute('data-label') || '';
-  // sub-pages show a smaller body (moon or mars) in the backdrop instead of Earth
+  // the other pages show their own body (moon, mars, jupiter or voyager) in the backdrop instead of Earth
   engine.bodyKind = document.body.getAttribute('data-body') || null;
 
   document.querySelectorAll('canvas[data-scene]').forEach(function (cv) {
@@ -54,7 +54,7 @@
       if (descEl && src) descEl.textContent = src;
     };
     engine.onState = show;
-    // the hub's "see the sketch" links pick a founder's project here
+    // the project cards' "see the sketch" links pick that project here
     window.tekyonPick = function (i) { var f = v['pick' + i]; if (f) f(); };
     picks.forEach(function (b) {
       var i = +b.getAttribute('data-pick');
@@ -72,7 +72,7 @@
   // live satellites, only where the globe is
   if (document.querySelector('canvas[data-scene="0"]') && window.startLiveSatellites) window.startLiveSatellites(engine);
 
-  // home page: each floating rock opens one project from the hub, the Moon opens the whole hub
+  // home page: each floating rock opens one project, the Moon opens the projects page
   if (document.querySelector('canvas[data-scene="0"]') && window.fetch) {
     fetch('projects.json', { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })

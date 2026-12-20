@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects · Tekyon</title>
-<meta name="description" content="A hub for student orbit mechanics and aerospace projects, each with its sources, plus the founder&#39;s own project ideas.">
+<meta name="description" content="Five ideas for student-built orbit and spacecraft tools, from transfer planning to debris screening, each with its sources.">
 <meta name="theme-color" content="#05070A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,21 +22,19 @@
 <a href="index.html">PREVIEW</a>
 <a href="about.html">ABOUT</a>
 <a href="projects.html" aria-current="page">PROJECTS</a>
-<a href="submit.html">SUBMIT</a>
 <a href="contact.html">CONTACT</a>
 </div>
 </nav>
 <main id="main">
-<section class="section head" id="hub">
+<section class="section head" id="projects">
 <div class="wrap stack" style="gap:40px">
 <div class="stack rv" style="gap:18px">
 <div class="eyebrow">02 · Projects</div>
-<h2>The project hub</h2>
-<p class="lead">Orbit mechanics and aerospace projects made by students. Each one lives on its maker's own site, and every entry lists the sources it was built on.</p>
-<div class="ctas"><a class="cta alt" href="submit.html">SUBMIT YOURS</a><a class="cta" href="#founder">FOUNDER'S PROJECTS ↓</a></div>
+<h2>Five ideas on the pad</h2>
+<p class="lead">None of these are built yet. They're the ideas we want to work on first, and each one lists the sources it builds on. Search them, filter by topic, or scroll down for a sketch of each.</p>
 </div>
 <div class="hub-tools rv" role="search">
-<label class="search"><span class="k">SEARCH</span><input id="hub-search" type="search" placeholder="transfers, debris, a name…" autocomplete="off" spellcheck="false"></label>
+<label class="search"><span class="k">SEARCH</span><input id="hub-search" type="search" placeholder="transfers, debris, control…" autocomplete="off" spellcheck="false"></label>
 <div class="hub-row">
 <div class="seg" role="group" aria-label="Status">
 <button type="button" class="chip on" data-status="" aria-pressed="true">ALL</button>
@@ -44,22 +42,21 @@
 <button type="button" class="chip" data-status="in-progress" aria-pressed="false">IN PROGRESS</button>
 <button type="button" class="chip" data-status="idea" aria-pressed="false">IDEA</button>
 </div>
-<button type="button" class="chip" id="hub-founder" aria-pressed="false">FOUNDER ONLY</button>
 <label class="sort"><span class="k">SORT</span><select id="hub-sort"><option value="new">NEWEST</option><option value="az">A–Z</option></select></label>
 </div>
 <div class="tags" id="hub-tags" role="group" aria-label="Tags"></div>
 <div class="hub-count"><span id="hub-count" aria-live="polite">LOADING…</span><button type="button" class="linkish" id="hub-clear" hidden>CLEAR FILTERS</button></div>
 </div>
 <div class="grid rv" id="hub-grid"></div>
-<p class="desc" id="hub-empty" hidden>Nothing matches yet. <button type="button" class="linkish" id="hub-empty-clear">Clear the filters</button>, or <a href="submit.html" style="color:var(--teal)">be the first to build it</a>.</p>
+<p class="desc" id="hub-empty" hidden>Nothing matches. <button type="button" class="linkish" id="hub-empty-clear">Clear the filters</button> to see every project.</p>
 </div>
 </section>
-<section class="section" id="founder">
+<section class="section" id="sketches">
 <div class="wrap stack" style="gap:40px">
 <div class="stack rv" style="gap:18px">
-<div class="eyebrow">Founder's projects</div>
-<h2>Five ideas on the pad</h2>
-<p class="lead">The projects Tekyon's founder wants to build first. None of these are built yet. Point at one to see a sketch of it and the core math in pseudocode.</p>
+<div class="eyebrow">Sketches</div>
+<h2>How each one would work</h2>
+<p class="lead">Point at a project to see a sketch of it and the core math in pseudocode.</p>
 </div>
 <div class="picker rv">
 <ol>
@@ -80,11 +77,11 @@
 </div>
 </section>
 </main>
-<div class="wrap next rv"><a href="submit.html"><span class="stack" style="gap:10px"><span class="k">NEXT</span><span class="p">Submit a project</span></span><span class="go" aria-hidden="true">→</span></a></div>
+<div class="wrap next rv"><a href="contact.html"><span class="stack" style="gap:10px"><span class="k">NEXT</span><span class="p">Contact</span></span><span class="go" aria-hidden="true">→</span></a></div>
 <footer><div class="wrap"><span>TEKYON · STUDENT AEROSPACE PROJECT · <span id="year">2026</span></span><span>ORBIT MECHANICS · MADE BY STUDENTS, FOR STUDENTS</span></div></footer>
 </div>
 <script src="js/engine.js"></script>
 <script src="js/site.js"></script>
-<script src="js/hub.js"></script>
+<script src="js/projects.js"></script>
 </body>
 </html>

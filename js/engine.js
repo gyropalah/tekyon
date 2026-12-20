@@ -1,5 +1,5 @@
 // Tekyon site drawing engine: every canvas on the site is drawn from here.
-// Scenes: 0 home globe, 1 page backdrop (with the Moon, Mars, Jupiter or Voyager on the sub-pages), 2 transfer demo, 4 project demo, 6 crew orbit.
+// Scenes: 0 home globe, 1 page backdrop (with the Moon, Mars, Jupiter or Voyager on the other pages), 2 transfer demo, 4 project demo, 6 crew orbit.
 class Engine {
   constructor(props) {
     this.props = props || {};
@@ -618,17 +618,17 @@ class Engine {
     logs.forEach((str, i) => this.text(c, str, W - 52, 96 + i * 16, i === 0 && this.log.length ? th.accent : th.dim, 'right'));
   }
 
-  // ---------- links to the project hub: the moon opens the hub, each rock opens one project ----------
+  // ---------- links to the projects page: the moon opens the page, each rock opens one project ----------
   rockLink(k) {
     const list = this.hubLinks || [];
-    if (!list.length) return { href: 'projects.html#hub', label: 'THE PROJECT HUB' };
+    if (!list.length) return { href: 'projects.html#projects', label: 'THE PROJECTS' };
     const p = list[k % list.length];
     return { href: 'projects.html#p=' + encodeURIComponent(p.id), label: p.title };
   }
 
   linkAt(x, y) {
     const m = this.moonAt;
-    if (m && Math.hypot(x - m.x, y - m.y) < m.R + 16) return { href: 'projects.html#hub', label: 'THE PROJECT HUB' };
+    if (m && Math.hypot(x - m.x, y - m.y) < m.R + 16) return { href: 'projects.html#projects', label: 'THE PROJECTS' };
     if (this.rocks) for (let k = 0; k < this.rocks.length; k++) {
       const rk = this.rocks[k];
       if (rk.sx != null && Math.hypot(x - rk.sx, y - rk.sy) < rk.size * 1.6 + 10) return this.rockLink(k);
@@ -743,7 +743,7 @@ class Engine {
     if (near) {
       c.strokeStyle = this.rgba(th.teal, 0.8); c.lineWidth = 1; c.setLineDash([2, 4]);
       c.beginPath(); c.arc(mx, my, R + 9, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-      this.text(c, 'OPEN · THE PROJECT HUB ↗', mx - R - 16, my + 4, th.teal, 'right', this.mono(10));
+      this.text(c, 'OPEN · THE PROJECTS ↗', mx - R - 16, my + 4, th.teal, 'right', this.mono(10));
     } else if (W >= 900) this.text(c, 'MOON · 384,400 km · not to scale', mx - R - 10, my + R + 16, th.dim, 'right', this.mono(10));
   }
 
