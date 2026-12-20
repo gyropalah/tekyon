@@ -1,0 +1,76 @@
+{
+  "founder": "gyropalah",
+  "projects": [
+    {
+      "id": "orbit-maneuver-planner",
+      "title": "Orbit maneuver planner",
+      "author": "gyropalah",
+      "summary": "A tool to plan a transfer between two orbits, where the Δv and the coast time change as you drag.",
+      "status": "idea",
+      "tags": ["transfers", "delta-v", "browser-tool"],
+      "sources": [
+        { "title": "Hohmann transfer orbit (overview)", "url": "https://en.wikipedia.org/wiki/Hohmann_transfer_orbit" },
+        { "title": "H. D. Curtis, Orbital Mechanics for Engineering Students (Butterworth-Heinemann)" }
+      ],
+      "added": "2026-12-19",
+      "sketch": 0
+    },
+    {
+      "id": "rendezvous-docking-sim",
+      "title": "Rendezvous & docking sim",
+      "author": "gyropalah",
+      "summary": "A simulator for flying a chaser craft up to a station, using the equations of motion seen from the target.",
+      "status": "idea",
+      "tags": ["rendezvous", "relative-motion", "simulation"],
+      "sources": [
+        { "title": "Clohessy–Wiltshire equations (overview)", "url": "https://en.wikipedia.org/wiki/Clohessy%E2%80%93Wiltshire_equations" },
+        { "title": "W. H. Clohessy and R. S. Wiltshire, Terminal Guidance System for Satellite Rendezvous, Journal of the Aerospace Sciences (1960)" }
+      ],
+      "added": "2026-12-19",
+      "sketch": 1
+    },
+    {
+      "id": "satellite-part-ml-surrogate",
+      "title": "Satellite-part ML surrogate",
+      "author": "gyropalah",
+      "summary": "A model trained on finite element runs that would predict stress in a part, then work backwards from a target.",
+      "status": "idea",
+      "tags": ["machine-learning", "structures", "fea"],
+      "sources": [
+        { "title": "Surrogate model (overview)", "url": "https://en.wikipedia.org/wiki/Surrogate_model" },
+        { "title": "A. Forrester, A. Sóbester and A. Keane, Engineering Design via Surrogate Modelling (Wiley, 2008)" }
+      ],
+      "added": "2026-12-19",
+      "sketch": 2
+    },
+    {
+      "id": "desk-attitude-control",
+      "title": "Desk attitude control",
+      "author": "gyropalah",
+      "summary": "A small reaction-wheel platform for a desk that would turn to face a heading you set.",
+      "status": "idea",
+      "tags": ["attitude-control", "hardware", "control"],
+      "sources": [
+        { "title": "Reaction wheel (overview)", "url": "https://en.wikipedia.org/wiki/Reaction_wheel" },
+        { "title": "F. L. Markley and J. L. Crassidis, Fundamentals of Spacecraft Attitude Determination and Control (Springer, 2014)" }
+      ],
+      "added": "2026-12-19",
+      "sketch": 3
+    },
+    {
+      "id": "debris-conjunction-map",
+      "title": "Debris conjunction map",
+      "author": "gyropalah",
+      "summary": "A screener that would check a catalogue of objects for close approaches and flag the pairs that come too near.",
+      "status": "idea",
+      "tags": ["debris", "conjunctions", "sgp4"],
+      "sources": [
+        { "title": "CelesTrak SOCRATES close-approach reports", "url": "https://celestrak.org/SOCRATES/" },
+        { "title": "satellite.js, SGP4 orbit propagation in JavaScript", "url": "https://github.com/shashwatak/satellite-js" },
+        { "title": "D. A. Vallado et al., Revisiting Spacetrack Report #3 (AIAA 2006-6753)" }
+      ],
+      "added": "2026-12-19",
+      "sketch": 4
+    }
+  ]
+}

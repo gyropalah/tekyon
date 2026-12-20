@@ -1,5 +1,5 @@
 // Tekyon site drawing engine: every canvas on the site is drawn from here.
-// Scenes: 0 home globe, 1 page backdrop, 2 transfer demo, 4 project demo, 6 crew orbit.
+// Scenes: 0 home globe, 1 page backdrop (with the Moon, Mars, Jupiter or Voyager on the sub-pages), 2 transfer demo, 4 project demo, 6 crew orbit.
 class Engine {
   constructor(props) {
     this.props = props || {};
@@ -36,7 +36,7 @@ class Engine {
       const r = s.cv.getBoundingClientRect();
       const k = s.cv.clientWidth / (r.width || 1);
       s.ptr.x = (e.clientX - r.left) * k; s.ptr.y = (e.clientY - r.top) * k; s.ptr.active = true;
-      if (s.i === 0) this.heroMove();
+      if (s.i === 0) { this.heroMove(); s.cv.style.cursor = this.linkAt(s.ptr.x, s.ptr.y) ? 'pointer' : 'crosshair'; }
       if (this.rm) this.drawScene(s, performance.now());
     });
     this.lvs = this.sc.map((s) => (e) => {
@@ -45,7 +45,12 @@ class Engine {
       if (s.i === 0) { this.tgt.active = false; this.tgt.onGlobe = false; }
       if (this.rm) this.drawScene(s, performance.now());
     });
-    this.onDown = (e) => { this.mvs[0](e); if (!this.tgt.onGlobe) this.burn(); };
+    this.onDown = (e) => {
+      this.mvs[0](e);
+      const s0 = this.sc[0], link = this.linkAt(s0.ptr.x, s0.ptr.y);
+      if (link) { e.preventDefault(); window.location.href = link.href; return; }
+      if (!this.tgt.onGlobe) this.burn();
+    };
     this.onKey = (e) => {
       const k = e.key, t = this.tgt;
       if (k === 'ArrowUp') t.r = Math.min(400000, t.r * 1.08);
@@ -613,6 +618,24 @@ class Engine {
     logs.forEach((str, i) => this.text(c, str, W - 52, 96 + i * 16, i === 0 && this.log.length ? th.accent : th.dim, 'right'));
   }
 
+  // ---------- links to the project hub: the moon opens the hub, each rock opens one project ----------
+  rockLink(k) {
+    const list = this.hubLinks || [];
+    if (!list.length) return { href: 'projects.html#hub', label: 'THE PROJECT HUB' };
+    const p = list[k % list.length];
+    return { href: 'projects.html#p=' + encodeURIComponent(p.id), label: p.title };
+  }
+
+  linkAt(x, y) {
+    const m = this.moonAt;
+    if (m && Math.hypot(x - m.x, y - m.y) < m.R + 16) return { href: 'projects.html#hub', label: 'THE PROJECT HUB' };
+    if (this.rocks) for (let k = 0; k < this.rocks.length; k++) {
+      const rk = this.rocks[k];
+      if (rk.sx != null && Math.hypot(x - rk.sx, y - rk.sy) < rk.size * 1.6 + 10) return this.rockLink(k);
+    }
+    return null;
+  }
+
   // ---------- sky: stars, asteroids, moon, satellite, comet ----------
   rnd(seed) { let x = seed; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
 
@@ -685,14 +708,17 @@ class Engine {
     this.rocks.forEach((rk, k) => {
       const x = rk.bx + Math.sin(sec * 0.05 + k) * rk.drift * 2 - v.ex * 60 * rk.z;
       const y = rk.by + Math.cos(sec * 0.04 + k) * rk.drift - v.ey * 40 * rk.z;
+      rk.sx = x; rk.sy = y;
       const near = p.active && Math.hypot(p.x - x, p.y - y) < rk.size * 1.6 + 10;
       this.drawRock(c, rk, x, y, rk.size * (near ? 1.25 : 1), sec, near ? th.teal : this.rgba(th.ink, 0.55), near ? 1.4 : 1);
       if (near) hit = [x, y, rk, k];
     });
     if (hit) {
       const [x, y, rk, k] = hit;
-      const d = Math.round(rk.size * 3.1);
-      this.text(c, 'ROCK ' + String(k + 1).padStart(2, '0') + ' · ~' + d + ' m · tumbling', x + rk.size + 14, y + 4, th.teal, 'left', this.mono(10));
+      const lab = this.rockLink(k).label.toUpperCase() + ' ↗';
+      c.font = this.mono(10);
+      const left = x + rk.size + 14 + c.measureText(lab).width > s.W - 40;
+      this.text(c, 'OPEN · ' + lab, left ? x - rk.size - 14 : x + rk.size + 14, y + 4, th.teal, left ? 'right' : 'left', this.mono(10));
     }
   }
 
@@ -704,15 +730,21 @@ class Engine {
       const N = 520, ga = Math.PI * (3 - Math.sqrt(5)); this.moonDots = [];
       for (let i = 0; i < N; i++) { const z = 1 - (2 * i + 1) / N; this.moonDots.push([Math.sqrt(1 - z * z) * Math.cos(i * ga), z, Math.sqrt(1 - z * z) * Math.sin(i * ga)]); }
     }
+    this.moonAt = { x: mx, y: my, R };
+    const p = s.ptr, near = p.active && Math.hypot(p.x - mx, p.y - my) < R + 16;
     const a = sec * 0.05, ca = Math.cos(a), sa = Math.sin(a);
     for (const q of this.moonDots) {
       const x = q[0] * ca - q[2] * sa, z = q[0] * sa + q[2] * ca;
       if (z < 0) continue;
       const lit = Math.max(0, x * 0.8 + z * 0.6); // sunlight from the right
-      c.fillStyle = this.rgba(th.ink, 0.12 + 0.75 * lit);
+      c.fillStyle = near ? this.rgba(th.teal, 0.25 + 0.75 * lit) : this.rgba(th.ink, 0.12 + 0.75 * lit);
       c.fillRect(mx + x * R - 0.7, my + q[1] * R - 0.7, 1.4, 1.4);
     }
-    if (W >= 900) this.text(c, 'MOON · 384,400 km · not to scale', mx - R - 10, my + R + 16, th.dim, 'right', this.mono(10));
+    if (near) {
+      c.strokeStyle = this.rgba(th.teal, 0.8); c.lineWidth = 1; c.setLineDash([2, 4]);
+      c.beginPath(); c.arc(mx, my, R + 9, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+      this.text(c, 'OPEN · THE PROJECT HUB ↗', mx - R - 16, my + 4, th.teal, 'right', this.mono(10));
+    } else if (W >= 900) this.text(c, 'MOON · 384,400 km · not to scale', mx - R - 10, my + R + 16, th.dim, 'right', this.mono(10));
   }
 
   drawSat(c, sec) {
@@ -807,6 +839,204 @@ class Engine {
     }
   }
 
+
+  // ---------- sub-page backdrop body: a dotted Moon, Mars or Jupiter, or the Voyager probe, in the lower right ----------
+  // each feature is [lat, lon, radius in degrees, shade]; shade > 0 darkens (maria, plains), < 0 brightens (craters, caps)
+  bodyInfo(kind) {
+    if (kind === 'jupiter') return {
+      label: 'JUPITER · 69,911 km radius · not to scale', tint: 'ink', alt: 'accent', rim: 'accent', spin: 3, pitch: 0.1, flat: 0.935, face: 40,
+      // cloud belts by latitude: [from, to] in degrees, drawn in the accent colour
+      belts: [[7, 18], [-20, -8], [26, 33], [-34, -27], [40, 46], [-48, -42]],
+      // the Great Red Spot, a pale oval and some small storms
+      feats: [[-22, 40, 9, -0.2, 1], [-41, 100, 4, -0.5, 0], [-38, 140, 3, -0.5, 0], [12, -60, 3, -0.4, 0]],
+      caps: 0
+    };
+    if (kind === 'mars') return {
+      label: 'MARS · 3,390 km radius · not to scale', tint: 'accent', rim: 'accent', face: 60,
+      feats: [[8, 70, 11, 0.7], [46, -22, 15, 0.55], [-25, -40, 15, 0.6], [-2, 0, 8, 0.6], [-20, 145, 16, 0.55], [-25, 100, 12, 0.45],
+        [20, 110, 10, 0.3], [-42, 70, 12, -0.5], [18, -134, 6, -0.6], [-5, -75, 10, 0.4], [55, 60, 10, 0.35]],
+      caps: 76
+    };
+    return {
+      label: 'MOON · 1,737 km radius · not to scale', tint: 'ink', rim: 'teal', face: 0, spin: 0.5,
+      feats: [[33, -16, 11, 0.75], [28, 17, 8, 0.75], [8, 31, 9, 0.75], [17, 59, 5, 0.8], [-8, 51, 7, 0.7], [-21, -17, 7, 0.65],
+        [18, -57, 17, 0.6], [-2, -40, 12, 0.5], [56, -10, 5, 0.6], [56, 15, 5, 0.6], [-24, -39, 4, 0.7], [-15, 35, 4, 0.7],
+        [-43, -11, 3, -0.9], [10, -20, 3, -0.7], [8, -38, 2, -0.6], [-9, -1, 2.5, -0.5]],
+      caps: 0
+    };
+  }
+
+  buildBody(kind, R) {
+    const N = Math.round(Math.min(9000, Math.max(2200, R * R * 0.07)));
+    if (this.body && this.body.n === N && this.body.kind === kind) return this.body;
+    const info = this.bodyInfo(kind), ga = Math.PI * (3 - Math.sqrt(5)), D = Math.PI / 180;
+    const cp = new Float32Array(N), sp = new Float32Array(N), cl = new Float32Array(N), sl = new Float32Array(N), shade = new Float32Array(N), cap = new Uint8Array(N), alt = new Uint8Array(N);
+    const fv = info.feats.map((f) => [Math.cos(f[0] * D) * Math.cos(f[1] * D), Math.sin(f[0] * D), Math.cos(f[0] * D) * Math.sin(f[1] * D), Math.cos(f[2] * D), f[3], f[2] * D, f[4] || 0]);
+    const r = this.rnd(9001);
+    for (let i = 0; i < N; i++) {
+      const z = 1 - (2 * i + 1) / N, lat = Math.asin(z), lon = (i * ga) % (Math.PI * 2);
+      cp[i] = Math.cos(lat); sp[i] = z; cl[i] = Math.cos(lon); sl[i] = Math.sin(lon);
+      const x = cp[i] * cl[i], y = z, w = cp[i] * sl[i];
+      let sh = (r() - 0.5) * 0.18;
+      const latd = lat / D;
+      if (info.belts) for (const bl of info.belts) {
+        const lo = Math.min(bl[0], bl[1]), hi = Math.max(bl[0], bl[1]);
+        // wavy edges, so the belts look like moving cloud
+        const wv = Math.sin(lon * 7 + lo) * 1.2 + Math.sin(lon * 17) * 0.6;
+        if (latd > lo + wv && latd < hi + wv) { alt[i] = 1; sh += 0.25; }
+      }
+      for (const f of fv) {
+        const cosd = x * f[0] + y * f[1] + w * f[2];
+        if (cosd < f[3]) continue;
+        const d = Math.acos(Math.min(1, cosd)) / f[5];
+        sh += f[4] * (1 - d * d);
+        if (f[6]) alt[i] = 1;
+      }
+      shade[i] = Math.max(-1, Math.min(1, sh));
+      cap[i] = info.caps && Math.abs(lat / D) > info.caps + r() * 4 ? 1 : 0;
+    }
+    this.body = { kind, n: N, cp, sp, cl, sl, shade, cap, alt, info, bk: Array.from({ length: 13 }, () => new Float32Array(N * 2)) };
+    return this.body;
+  }
+
+  bodySize(W, H) { return W >= 900 ? Math.min(W * 0.24, H * 0.4) : Math.min(W * 0.46, H * 0.3); }
+
+  drawBody(s, sec) {
+    if (this.bodyKind === 'voyager') return this.drawProbe(s, sec);
+    const c = s.ctx, th = this.theme, W = s.W, H = s.H, wide = W >= 900;
+    const R = this.bodySize(W, H);
+    const b = this.buildBody(this.bodyKind, R), info = b.info;
+    const lift = Math.min(this.scroll * 0.08, H * 0.2);
+    const cx = wide ? W * 0.83 - (s.ex || 0) * 18 : W * 0.86, cy = (wide ? H * 0.9 : H * 0.97) - lift;
+    if (cy - R > H || cx - R > W) return;
+    const fade = wide ? 1 : 0.6;
+    // soft glow behind the limb so it reads against the black
+    const rim = c.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.25);
+    rim.addColorStop(0, this.rgba(th[info.rim], 0)); rim.addColorStop(0.4, this.rgba(th[info.rim], 0.07 * fade)); rim.addColorStop(1, this.rgba(th[info.rim], 0));
+    c.fillStyle = rim; c.beginPath(); c.arc(cx, cy, R * 1.25, 0, Math.PI * 2); c.fill();
+    c.fillStyle = th.bg; c.beginPath(); c.ellipse(cx, cy, R, R * (info.flat || 1), 0, 0, Math.PI * 2); c.fill();
+    const spin = (90 - (info.face || 0)) * Math.PI / 180 - sec * 0.012 * (info.spin || 1) + (s.ex || 0) * 0.5 + this.scroll * 0.0006;
+    const flat = info.flat || 1;
+    const pitch = info.pitch != null ? info.pitch : 0.32, cs = Math.cos(spin), ss = Math.sin(spin), cpi = Math.cos(pitch), spi = Math.sin(pitch);
+    const Lx = -0.55, Ly = 0.42, Lz = 0.72; // sunlight from the upper left
+    const cnt = new Array(13).fill(0), bk = b.bk;
+    for (let i = 0; i < b.n; i++) {
+      const x = b.cp[i] * (b.cl[i] * cs - b.sl[i] * ss);
+      const z0 = b.cp[i] * (b.cl[i] * ss + b.sl[i] * cs);
+      const y = b.sp[i] * cpi - z0 * spi, z = b.sp[i] * spi + z0 * cpi;
+      if (z < 0) continue;
+      const sx = cx + x * R, sy = cy - y * R * flat;
+      if (sx < -2 || sy < -2 || sx > W + 2 || sy > H + 2) continue;
+      let bucket;
+      if (b.cap[i]) bucket = 6;
+      else {
+        const lit = Math.max(0, x * Lx + y * Ly + z * Lz);
+        const v = (0.12 + 0.88 * lit) * (1 - 0.85 * Math.max(0, b.shade[i])) * (1 + 0.6 * Math.max(0, -b.shade[i]));
+        bucket = Math.max(0, Math.min(5, Math.floor(v * 6))) + (b.alt[i] ? 7 : 0);
+      }
+      const k = cnt[bucket] * 2; bk[bucket][k] = sx; bk[bucket][k + 1] = sy; cnt[bucket]++;
+    }
+    for (let q = 0; q < 13; q++) {
+      const n = cnt[q];
+      if (!n) continue;
+      const a = q === 6 ? 0.55 : 0.04 + (q % 7) * 0.11;
+      c.fillStyle = q === 6 ? this.rgba(th.ink, a * fade) : this.rgba(th[q > 6 ? info.alt : info.tint], a * fade);
+      const sz = 1.6, hf = sz / 2, arr = bk[q];
+      c.beginPath();
+      for (let k = 0; k < n; k++) c.rect(arr[k * 2] - hf, arr[k * 2 + 1] - hf, sz, sz);
+      c.fill();
+    }
+    if (wide && cy - R - 18 < H - 10) this.text(c, info.label, cx - R * 0.7, cy - R - 18, th.dim, 'right', this.mono(10));
+  }
+
+  // the Voyager probe as a turning wireframe, as wide as the planets on the other pages
+  buildProbe() {
+    if (this.probeSegs) return this.probeSegs;
+    const S = [], add = (a, b, k) => S.push([a, b, k || 'ink']);
+    const ring = (r, z, n, k, ox, oy) => {
+      const pts = [];
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; pts.push([(ox || 0) + r * Math.cos(a), (oy || 0) + r * Math.sin(a), z]); }
+      for (let i = 0; i < n; i++) add(pts[i], pts[(i + 1) % n], k);
+      return pts;
+    };
+    // high-gain dish facing +z: rim, inner ring, ribs, and the feed on three struts
+    const A = 0.42, rim = ring(A, 0.09, 36, 'teal'), inner = ring(A * 0.5, 0.025, 24, 'teal');
+    for (let i = 0; i < 12; i++) { add([0, 0, 0], inner[i * 2], 'teal'); add(inner[i * 2], rim[i * 3], 'teal'); }
+    const F = [0, 0, 0.3];
+    for (const i of [9, 21, 33]) add(rim[i], F, 'teal');
+    ring(0.05, 0.3, 10, 'teal');
+    // ten-sided bus behind the dish, with the golden record on one face
+    const top = ring(0.2, -0.05, 10), bot = ring(0.2, -0.17, 10);
+    for (let i = 0; i < 10; i++) add(top[i], bot[i]);
+    ring(0.045, -0.11, 14, 'accent', 0.21 * Math.cos(0.3), 0.21 * Math.sin(0.3));
+    // magnetometer boom: a long thin lattice off to one side
+    const m0 = [0.2, 0.06, -0.11], m1 = [1.18, 0.32, -0.11];
+    for (let k = 0; k <= 12; k++) {
+      const t = k / 12, p = [m0[0] + (m1[0] - m0[0]) * t, m0[1] + (m1[1] - m0[1]) * t, m0[2]];
+      if (k) { add([p[0], p[1], p[2] + 0.018], [p[0] - 0.08, p[1] - 0.02, p[2] - 0.018]); }
+    }
+    add(m0, m1); add([m0[0], m0[1], m0[2] + 0.018], [m1[0], m1[1], m1[2] + 0.018]);
+    ring(0.025, -0.11, 8, 'ink', m1[0], m1[1]);
+    // science boom with the scan platform and its cameras
+    const s1 = [-0.66, -0.2, -0.11];
+    add([-0.19, -0.06, -0.11], s1);
+    const box = (cx, cy, cz, h) => {
+      const v = [];
+      for (const dx of [-h, h]) for (const dy of [-h, h]) for (const dz of [-h, h]) v.push([cx + dx, cy + dy, cz + dz]);
+      for (const [i, j] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) add(v[i], v[j]);
+    };
+    box(s1[0], s1[1], s1[2], 0.055);
+    add([s1[0] - 0.03, s1[1] - 0.05, s1[2] + 0.05], [s1[0] - 0.03, s1[1] - 0.05, s1[2] + 0.17]);
+    add([s1[0] + 0.03, s1[1] - 0.05, s1[2] + 0.05], [s1[0] + 0.03, s1[1] - 0.05, s1[2] + 0.12]);
+    // power boom with three nuclear power units (RTGs), each with fins
+    const r0 = [0.06, -0.2, -0.13], r1 = [0.3, -0.72, -0.13];
+    add(r0, r1);
+    for (let k = 0; k < 3; k++) {
+      const t = 0.42 + k * 0.2, c0 = [r0[0] + (r1[0] - r0[0]) * t, r0[1] + (r1[1] - r0[1]) * t, r0[2]];
+      const ax = [(r1[0] - r0[0]) * 0.07, (r1[1] - r0[1]) * 0.07];
+      for (let f = 0; f < 6; f++) {
+        const a = (f / 6) * Math.PI * 2, nx = Math.cos(a) * 0.045, nz = Math.sin(a) * 0.045;
+        const px = -ax[1] / Math.hypot(ax[0], ax[1]), py = ax[0] / Math.hypot(ax[0], ax[1]);
+        add([c0[0] + px * nx - ax[0], c0[1] + py * nx - ax[1], c0[2] + nz], [c0[0] + px * nx + ax[0], c0[1] + py * nx + ax[1], c0[2] + nz]);
+      }
+    }
+    // the two long plasma-wave antennas, swept back
+    add([-0.05, -0.15, -0.17], [-0.42, -0.62, -0.5]);
+    add([0.05, -0.15, -0.17], [0.52, -0.5, -0.5]);
+    this.probeSegs = S;
+    return S;
+  }
+
+  drawProbe(s, sec) {
+    const c = s.ctx, th = this.theme, W = s.W, H = s.H, wide = W >= 900;
+    // K makes the whole probe about as wide as a planet's disc
+    const R = this.bodySize(W, H), K = R * 1.45;
+    const lift = Math.min(this.scroll * 0.08, H * 0.2);
+    const cx = wide ? W * 0.8 - (s.ex || 0) * 18 : W * 0.7, cy = (wide ? H * 0.62 : H * 0.8) - lift;
+    const fade = wide ? 1 : 0.6;
+    // it sways in a three-quarter view instead of spinning, so the dish never turns edge-on
+    const yaw = -2.2 + 0.3 * Math.sin(sec * 0.06) + (s.ex || 0) * 0.5 + this.scroll * 0.0004, tilt = 0.45, roll = 0.15;
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
+    const P = (q) => {
+      let x = q[0] * cyw + q[2] * syw, z = -q[0] * syw + q[2] * cyw, y = q[1];
+      const y2 = y * ct - z * st, z2 = y * st + z * ct;
+      const x3 = x * cr - y2 * sr, y3 = x * sr + y2 * cr;
+      return [cx + x3 * K, cy - y3 * K, z2];
+    };
+    // faint glow so it reads against the black
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, R * 0.9);
+    g.addColorStop(0, this.rgba(th.teal, 0.06 * fade)); g.addColorStop(1, this.rgba(th.teal, 0));
+    c.fillStyle = g; c.fillRect(cx - R, cy - R, R * 2, R * 2);
+    c.lineWidth = 1;
+    for (const [a, b, k] of this.buildProbe()) {
+      const A = P(a), B = P(b), d = (A[2] + B[2]) / 2;
+      const al = (0.28 + 0.4 * Math.max(0, Math.min(1, d + 0.6))) * fade;
+      c.strokeStyle = this.rgba(th[k], k === 'accent' ? Math.min(1, al + 0.3) : al);
+      c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
+    }
+    if (wide) this.text(c, 'VOYAGER 1 · in interstellar space since 2012 · not to scale', cx - R * 0.6, cy - R * 0.95, th.dim, 'right', this.mono(10));
+  }
+
   // ---------- page backdrop ----------
   drawBg(s, now) {
     const c = s.ctx, th = this.theme, W = s.W, H = s.H;
@@ -815,6 +1045,7 @@ class Engine {
     c.clearRect(0, 0, W, H);
     this.nebula(s, sec);
     this.starLayer(s, sec);
+    if (this.bodyKind) this.drawBody(s, sec);
     this.dotGrid(s, sec);
     if (W >= 900) {
       if (!this.bgRocks) this.bgRocks = [this.rock(953)];
